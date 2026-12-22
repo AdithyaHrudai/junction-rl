@@ -1,3 +1,4 @@
+import { getEpisode, reportUrl } from "./transport.js";
 import { draw, prepare } from "./city.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -293,7 +294,7 @@ async function load() {
     seed,
   });
   try {
-    const data = await get("/api/episode?" + params);
+    const data = await getEpisode(params);
     if (id !== request) return;
     episode = data;
     metrics = compute(data);
@@ -401,7 +402,7 @@ function reports(data) {
   const steps = ppo.history.at(-1).steps;
   $("#training").innerHTML = `
     <div class="heading"><div><h1>Training</h1><p class="sub">${steps.toLocaleString("en-US")} environment steps per agent · ${data.epochs} epochs · Seed ${data.seed}</p></div>
-    <a href="/api/report" download="junction-results.json"><button>${icon("download")}Results JSON</button></a></div>
+    <a href="${reportUrl}" download="junction-results.json"><button>${icon("download")}Results JSON</button></a></div>
     <article class="panel"><h2>Validation delay by epoch</h2>
     <div class="keys">${keys(["ppo", "dqn"])}</div>
     ${plot(
@@ -422,7 +423,7 @@ function reports(data) {
       .join("")}</div>
     <article class="panel"><h2>Policy distillation</h2><p class="sub">A depth-four decision tree learned from ${data.tree.samples.toLocaleString("en-US")} PPO decisions over four rounds of dataset aggregation. It matched PPO on ${(100 * data.tree.fidelity).toFixed(1)}% of unconstrained decisions on separate validation runs. Select Distilled tree in the simulator to inspect its rules. A and B refer to north and south or east and west within each signal group. Flow is measured in vehicles per second.</p></article>
     <article class="panel"><h2>Reproduce this experiment</h2>
-    <p class="sub">Run from the project root with dependencies installed. Restart the server to load the new checkpoints.</p>
+    <p class="sub">Run from the project root with dependencies installed. Restart the local server or rebuild the static site to use the new checkpoints.</p>
     <pre>OPENBLAS_NUM_THREADS=1 python -m junction.train --epochs ${data.epochs} --seed ${data.seed}</pre>
     <p class="hint">Training randomizes arrival rates, direction and demand patterns across 48 parallel environments. The curriculum increases demand over the first half of training. Both agents minimize queue time with an additional penalty for long queues.</p></article>`;
 
@@ -510,7 +511,7 @@ function route() {
 window.onhashchange = route;
 route();
 load();
-get("/api/report")
+get(reportUrl)
   .then((data) => {
     reports(data);
     matchMedia("(max-width:679px)").addEventListener("change", () => {

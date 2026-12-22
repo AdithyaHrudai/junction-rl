@@ -1,5 +1,6 @@
 """Optional smoke test. Run the server first, then python tests/browser.py."""
 
+import os
 import shutil
 
 from playwright.sync_api import expect, sync_playwright
@@ -9,7 +10,9 @@ def run(browser):
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto("http://127.0.0.1:3000", wait_until="networkidle")
+    page.goto(
+        os.getenv("JUNCTION_URL", "http://127.0.0.1:3000"), wait_until="networkidle"
+    )
     find = page.locator
     expect(find("#time")).to_have_text("02:00")
     expect(find(".metric")).to_have_count(4)

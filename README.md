@@ -22,6 +22,30 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open [the sim
 3. Change demand or select **New sample**. The small charts show up to the last 90 seconds. **Export CSV** downloads the full episode including seconds beyond the playback cursor.
 4. **Training** shows validation curves from the saved experiment. **Benchmarks** compares controllers on held-out demand. Its CSV contains every policy, scenario and seed.
 
+## Cloudflare Pages
+
+The static build runs the same simulation and trained models in the visitor's browser. It needs no Python host, serverless functions, databases or external APIs. All files in the deployment are public, including the exported neural weights, tree and benchmark report. Train offline and rebuild to update published models.
+
+With Python dependencies installed and Node.js 22 or newer available, run these commands from the project root.
+
+```bash
+python -m junction.build_static
+node tests/static-benchmark.mjs
+npx wrangler@4 pages dev dist --port 8788
+```
+
+The browser suite accepts a different test URL through `JUNCTION_URL`. For example, use `JUNCTION_URL=http://127.0.0.1:8788 python tests/browser.py` while the emulator is running. The benchmark check replays all 640 combinations of traffic pattern, test seed and controller. The Python suite also checks individual frames, legal actions, decision paths and network scores against the browser implementation.
+
+For a new Cloudflare Pages **Direct Upload** project, upload a ZIP containing the contents of `dist/` with `index.html` at the root. Alternatively, sign in to your own Cloudflare account with Wrangler and create the project once.
+
+```bash
+npx wrangler@4 login
+npx wrangler@4 pages project create junction-rl --production-branch main
+npx wrangler@4 pages deploy dist --project-name junction-rl --branch main
+```
+
+For later deployments, rebuild and run just the deploy command. Verify the intended account and project before uploading. The Pages site provides the simulator, training report, benchmarks and exports. The optional Python API and training CLI remain available in the local project.
+
 ## Results
 
 Mean delay in seconds per arrival over 32 matched 15-minute episodes per row at 4,200 vehicles/hour. Lower is better. Each row uses identical arrival streams for all five policies.
