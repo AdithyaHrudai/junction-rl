@@ -99,3 +99,17 @@ docs/           Architecture, research methods, performance, operations and slid
 ```
 
 The bundled Inter font is distributed under the [SIL Open Font License](web/Inter-LICENSE.txt).
+
+## Stress comparison report (feature branch)
+
+Generate a descriptive comparison against actuated control directly from the saved three-seed study, without retraining:
+
+```bash
+python -m benchmarks.stress_report benchmarks/results/study.json
+python -m benchmarks.stress_report benchmarks/results/study.json --format json
+python -m unittest discover -s tests -p test_stress_report.py -v
+```
+
+The CLI validates complete scenario coverage, finite nonnegative delays, and matched deterministic baselines. It reports gains, wins/ties/losses and worst seed/scenario per policy. In the provided study, PPO and the distilled tree beat the actuated baseline in all 12 seed/scenario summaries; DQN wins five and loses seven. The summaries reuse arrival streams and are not independent significance tests; no simulation or field claim is added by this tool.
+
+This feature and its regression tests were developed with AI assistance. It is isolated on a feature branch for review; no changes to the released simulator or its existing evaluation were made.
