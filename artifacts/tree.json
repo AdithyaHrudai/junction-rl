@@ -1,0 +1,124 @@
+{
+  "feature": 9,
+  "threshold": 0.5,
+  "left": {
+    "feature": 11,
+    "threshold": -3.5,
+    "left": {
+      "feature": 5,
+      "threshold": 0.24868206178573404,
+      "left": {
+        "feature": 4,
+        "threshold": 0.3097562960001339,
+        "left": {
+          "action": 1,
+          "samples": 2023
+        },
+        "right": {
+          "action": 1,
+          "samples": 306
+        }
+      },
+      "right": {
+        "feature": 11,
+        "threshold": -6.5,
+        "left": {
+          "action": 1,
+          "samples": 1036
+        },
+        "right": {
+          "action": 0,
+          "samples": 656
+        }
+      }
+    },
+    "right": {
+      "feature": 11,
+      "threshold": -2.5,
+      "left": {
+        "feature": 4,
+        "threshold": 0.20510232684118562,
+        "left": {
+          "action": 1,
+          "samples": 297
+        },
+        "right": {
+          "action": 0,
+          "samples": 332
+        }
+      },
+      "right": {
+        "feature": 4,
+        "threshold": 0.07690332070943703,
+        "left": {
+          "action": 0,
+          "samples": 117
+        },
+        "right": {
+          "action": 0,
+          "samples": 924
+        }
+      }
+    }
+  },
+  "right": {
+    "feature": 11,
+    "threshold": -10.5,
+    "left": {
+      "feature": 4,
+      "threshold": 0.2711168978129751,
+      "left": {
+        "feature": 9,
+        "threshold": 3.5,
+        "left": {
+          "action": 1,
+          "samples": 152
+        },
+        "right": {
+          "action": 0,
+          "samples": 42
+        }
+      },
+      "right": {
+        "feature": 9,
+        "threshold": 1.5,
+        "left": {
+          "action": 0,
+          "samples": 138
+        },
+        "right": {
+          "action": 0,
+          "samples": 236
+        }
+      }
+    },
+    "right": {
+      "feature": 11,
+      "threshold": -8.5,
+      "left": {
+        "feature": 4,
+        "threshold": 0.29378735703029,
+        "left": {
+          "action": 0,
+          "samples": 71
+        },
+        "right": {
+          "action": 0,
+          "samples": 182
+        }
+      },
+      "right": {
+        "feature": 4,
+        "threshold": 0.20949898738891715,
+        "left": {
+          "action": 0,
+          "samples": 246
+        },
+        "right": {
+          "action": 0,
+          "samples": 2380
+        }
+      }
+    }
+  }
+}
