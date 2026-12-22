@@ -20,3 +20,19 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node --check web/app.js && node --check web/city.js
       - run: python -m junction.build_static && node tests/static-benchmark.mjs
+  parallel:
+    runs-on: ubuntu-latest
+    env:
+      NUMBA_ENABLE_CUDASIM: '1'
+      NUMBA_NUM_THREADS: '2'
+      NUMBA_THREADING_LAYER: omp
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-hpc.txt
+      - run: python -m unittest discover -s tests -p test_parallel.py -v
+      - run: python -m benchmarks.performance --batch 16 --repeats 1
