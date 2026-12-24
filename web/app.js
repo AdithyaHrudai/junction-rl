@@ -1,41 +1,33 @@
 import { getEpisode, reportUrl } from "./transport.js";
-import { draw, prepare } from "./city.js";
+import { draw } from "./city.js";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const paths = {
-  map: "M3 4h6v5H3z M15 4h6v5h-6z M3 15h6v5H3z M15 15h6v5h-6z",
-  activity: "M2 12h5l3-9 4 18 3-9h5",
-  bars: "M4 20V10m7 10V4m7 16v-7",
+  github:
+    "M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85V21c0 .26.18.58.69.48A10 10 0 0 0 12 2Z",
+  external: "M5 19 19 5M6 5h13v13",
+  arrow: "M3 12h18m-7-7 7 7-7 7",
+  slides: "M2 4h20M4 4v13h16V4M12 17v4m-4 1 4-2 4 2M8 12l3-3 3 2 3-3",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.3 2.7Q12 12.3 12 14m0 3h.01",
   reset: "M3 4v6h6M3.5 10a9 9 0 1 1 2 8",
   play: "M6 4Q6 2 8 3L20 11Q21 12 20 13L8 21Q6 22 6 20Z",
   pause: "M6 4h3v16H6zM15 4h3v16h-3z",
   expand: "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
   shrink: "M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4",
-  sliders:
-    "M3 7h4m4 0h10M3 17h10m4 0h4 M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
-  down: "M6 9l6 6 6-6",
-  car: "M3 17v3h3v-3m12 0v3h3v-3M2 16v-4l2-3 2-5h12l2 5 2 3v5H2zM4 9h16M5 13h2m10 0h2",
-  brain:
-    "M12 5a3 3 0 0 0-6 0 4 4 0 0 0-2 7 4 4 0 0 0 2 7 3 3 0 0 0 6 0V5a3 3 0 0 1 6 0 4 4 0 0 1 2 7 4 4 0 0 1-2 7 3 3 0 0 1-6 0M6 5q0 3 2 3m10-3q0 3-2 3M4 12q2-1 3 0m13 0q-2-1-3 0M8 16q4 0 4-4 0 4 4 4",
-  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
-  queue: "M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1",
-  cross: "M3 8h17m-4-4 4 4-4 4m5 4H4m4-4-4 4 4 4",
-  stop: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9v6m6-6v6",
   download: "M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5",
   shuffle:
     "M3 5h3c6 0 6 14 12 14h3m-3-3 3 3-3 3M3 19h3q2 0 4-4m4-6q2-4 4-4h3m-3-3 3 3-3 3",
   close: "M5 5l14 14M5 19 19 5",
 };
 function icon(name) {
-  const solid = ["play", "pause"].includes(name);
+  const solid = ["play", "pause", "github"].includes(name);
   return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="${solid ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${solid ? 0 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
 }
 $$("[data-icon]").forEach((el) => (el.outerHTML = icon(el.dataset.icon)));
 const names = {
   tree: "Distilled tree",
-  ppo: "PPO Agent",
+  ppo: "PPO",
   dqn: "Dueling Double DQN",
   fixed: "Fixed-time",
   actuated: "Actuated",
@@ -47,17 +39,17 @@ const scenarios = {
   surge: "Shifting demand",
 };
 const colors = {
-  tree: "#eb8a34",
-  ppo: "#345df6",
-  dqn: "#8b5cf6",
-  fixed: "#8e9db6",
-  actuated: "#13ad87",
+  tree: "#856134",
+  ppo: "#a3322c",
+  dqn: "#71516f",
+  fixed: "#466985",
+  actuated: "#306e60",
 };
 const definitions = [
-  ["Avg. wait time", "clock", "s", "#3861fc", "#eaf0ff"],
-  ["Queue length", "queue", "veh", "#f58a29", "#fff2e6"],
-  ["Throughput", "cross", "veh", "#09b48c", "#e0f8f1"],
-  ["Stop rate", "stop", "%", "#9060f8", "#f2edff"],
+  ["Average delay", "s"],
+  ["Queue length", "veh"],
+  ["Throughput", "veh"],
+  ["Stop rate", "%"],
 ];
 const clock = (t) =>
   [Math.floor(t / 60), Math.floor(t % 60)]
@@ -70,11 +62,6 @@ const keys = (policies) =>
       (k) => `<span><b style="background:${colors[k]}"></b>${names[k]}</span>`,
     )
     .join("");
-const slider = (el) =>
-  el.style.setProperty(
-    "--pct",
-    (100 * (el.value - el.min)) / (el.max - el.min) + "%",
-  );
 function csv(name, rows) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
@@ -100,32 +87,14 @@ function error(err) {
 
 $("#metrics").innerHTML = definitions
   .map(
-    ([name, img, unit, color, tint]) =>
-      `<div class="panel metric" style="--color:${color};--tint:${tint}">
-    <div class="metric-title"><i>${icon(img)}</i>${name}</div>
-    <div class="row"><div class="number"><span>—</span><small>${unit}</small></div><div class="spark"></div></div>
-  </div>`,
+    ([name, unit]) =>
+      `<div class="metric"><div>${name}</div><div class="number"><span>—</span><small>${unit}</small></div></div>`,
   )
   .join("");
 $("#scenario").innerHTML = Object.entries(scenarios)
   .map(([k, v]) => `<option value="${k}">${v}</option>`)
   .join("");
 
-function sparkline(values, i) {
-  const c = definitions[i][3];
-  const low = Math.min(...values),
-    high = Math.max(...values);
-  const points = values.map((v, j) => [
-    (j * 100) / Math.max(1, values.length - 1),
-    33 - (27 * (v - low)) / (high - low || 1),
-  ]);
-  const path = points
-    .map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
-    .join(" ");
-  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
-    <defs><linearGradient id="s${i}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
-    <path fill="url(#s${i})" d="${path}L100 40H0Z"/><path d="${path}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>`;
-}
 function plot(series, labels, unit = "s") {
   const max = Math.max(
     5,
@@ -142,14 +111,14 @@ function plot(series, labels, unit = "s") {
       (
         _,
         i,
-      ) => `<path d="M42 ${y((max * i) / 4)}h${width}" stroke="#e6ebf2" stroke-dasharray="4 3"/>
-      <text x="0" y="${y((max * i) / 4) + 4}" fill="#7b879e" font-size="12">${+((max * i) / 4).toFixed(1)}${unit}</text>`,
+      ) => `<path d="M42 ${y((max * i) / 4)}h${width}" stroke="#dadbd7" stroke-dasharray="4 3"/>
+      <text x="0" y="${y((max * i) / 4) + 4}" fill="#555953" font-size="12">${+((max * i) / 4).toFixed(1)}${unit}</text>`,
     ).join("")}
-    ${labels.map((v, i) => `<text x="${x(i / (labels.length - 1))}" y="178" fill="#7b879e" font-size="12" text-anchor="middle">${v}</text>`).join("")}
+    ${labels.map((v, i) => `<text x="${x(i / (labels.length - 1))}" y="178" fill="#555953" font-size="12" text-anchor="middle">${v}</text>`).join("")}
     ${Object.entries(series)
       .map(
         ([k, s]) =>
-          `<polyline points="${s.map((v, i) => x(i / (s.length - 1)) + "," + y(v)).join(" ")}" fill="none" stroke="${colors[k]}" stroke-width="2.5" stroke-linejoin="round"/>`,
+          `<polyline points="${s.map((v, i) => x(i / (s.length - 1)) + "," + y(v)).join(" ")}" fill="none" stroke="${colors[k]}" stroke-width="2" stroke-linejoin="round"/>`,
       )
       .join("")}
     </svg>`;
@@ -162,7 +131,7 @@ let episode,
   speed = 1,
   seed = 41,
   request = 0,
-  last = 0;
+  timer;
 function compute(data) {
   let arrivals = 0,
     stopped = 0;
@@ -194,9 +163,9 @@ function decision(t) {
         : episode.policy === "fixed"
           ? "The timer switches after 30 seconds of green."
           : episode.policy === "actuated"
-            ? "Switch if cross traffic is waiting and the green side is clear or has had 35 seconds."
+            ? "If cross traffic is waiting, switch when the green side clears or reaches 35 seconds."
             : episode.policy === "ppo"
-              ? "The agent chooses the higher action probability."
+              ? "PPO chooses the legal action with the higher probability."
               : "The agent chooses the higher estimated discounted return.";
   const format = (v) =>
     episode.policy === "ppo" ? (v * 100).toFixed(1) + "%" : v.toFixed(2);
@@ -211,16 +180,13 @@ function render() {
   if (!episode) return;
   const t = Math.floor(time),
     f = episode.frames[Math.max(0, t - 1)];
-  draw(time, f);
+
   if (t === second) return;
   second = t;
+  draw(t, f);
   $("#seek").value = t;
-  slider($("#seek"));
+
   $("#time").textContent = clock(t);
-  $(".lamp").style.setProperty(
-    "--light",
-    { red: "#fa5c67", amber: "#ffbf4d", green: "#40efb1" }[f[1]],
-  );
   $("#phase").textContent =
     f[1] === "red"
       ? "All red"
@@ -229,18 +195,13 @@ function render() {
     el.querySelector(".number span").textContent = metrics[t][i].toFixed(
       i === 0 ? 1 : 0,
     );
-    const sample = metrics
-      .slice(Math.max(0, t - 90), t + 1)
-      .filter((_, j, a) => (a.length - 1 - j) % 3 === 0);
-    el.querySelector(".spark").innerHTML = sparkline(
-      sample.map((r) => r[i]),
-      i,
-    );
   });
   const ticks = Array.from({ length: 121 }, (_, i) =>
     Math.floor((i * t) / 120),
   );
-  const labels = Array.from({ length: 6 }, (_, i) => clock((i * t) / 5));
+  const labels = Array.from({ length: 6 }, (_, i) =>
+    t ? clock((i * t) / 5) : i === 0 ? "00:00" : "",
+  );
   $("#comparison").innerHTML = plot(
     {
       [episode.baseline]: ticks.map((i) => metrics[i][4]),
@@ -250,17 +211,14 @@ function render() {
   );
   decision(t);
 }
-function tick(now) {
-  if (!playing) return;
-  time = Math.min(900, time + Math.min(0.25, (now - last) / 1000) * speed);
-  last = now;
+// The solver emits one frame per simulated second. Render only those frames.
+function tick() {
+  time = Math.min(900, time + 1);
   render();
-  if (time >= 900) play(false);
-  else animation = requestAnimationFrame(tick);
+  if (time === 900) play(false);
 }
-let animation;
 function play(on) {
-  cancelAnimationFrame(animation);
+  clearInterval(timer);
   playing = on;
   if (on && time >= 900) time = 0;
   $("#fullscreenPlay").innerHTML = icon(on ? "pause" : "play");
@@ -272,10 +230,10 @@ function play(on) {
     : time >= 900
       ? "Complete"
       : "Paused";
-  $("#status").classList.toggle("live", on);
+
   if (on) {
-    last = performance.now();
-    animation = requestAnimationFrame(tick);
+    render();
+    timer = setInterval(tick, 1000 / speed);
   }
 }
 async function load() {
@@ -298,7 +256,7 @@ async function load() {
     if (id !== request) return;
     episode = data;
     metrics = compute(data);
-    prepare(data.frames);
+
     $("#series").innerHTML = keys([data.policy, data.baseline]);
     $("#seed span").textContent = "New sample · Seed " + seed;
     $("#run").disabled =
@@ -331,11 +289,11 @@ $("#seek").oninput = (e) => {
 };
 $("#volume").oninput = () => {
   const v = $("#volume");
-  slider(v);
+
   $("#rate").textContent = Number(v.value).toLocaleString("en-US") + " veh/h";
 };
 $("#volume").oninput();
-for (const el of $$("#volume,select")) el.onchange = load;
+for (const el of $$("#volume,#simulator select")) el.onchange = load;
 $("#seed").onclick = () => {
   seed = (seed + 1) % 100000;
   load();
@@ -344,6 +302,7 @@ $$("#speed button").forEach(
   (btn) =>
     (btn.onclick = () => {
       speed = parseInt(btn.textContent);
+      if (playing) play(true);
       $$("#speed button").forEach((b) =>
         b.setAttribute("aria-pressed", btn === b),
       );
@@ -369,7 +328,7 @@ function updateExpand() {
   $("#expand").setAttribute("aria-label", $("#expand").title);
 }
 document.addEventListener("fullscreenchange", updateExpand);
-new ResizeObserver(render).observe($("#stage"));
+
 $("#export").onclick = () => {
   const { policy, scenario, volume, seed, baseline } = episode;
   csv(`junction-${policy}-${scenario}-${volume}-${seed}`, [
@@ -397,59 +356,116 @@ $("#export").onclick = () => {
   ]);
 };
 
+// The figure samples all 32 held-out morning episodes at decision boundaries.
+function drawFigure(data) {
+  const small = innerWidth < 570;
+  const w = small ? 410 : 615,
+    h = small ? 280 : 285;
+  const left = 52,
+    right = w - 15,
+    top = 31,
+    bottom = h - 41;
+  const x = (i) => left + ((right - left) * i) / 180;
+  const y = (v) => bottom - ((bottom - top) * v) / 100;
+  const paths = ["fixed", "ppo"].map((k) => {
+    const line = (index) =>
+      data[k].map(
+        (point, i) => x(i).toFixed(1) + "," + y(point[index]).toFixed(1),
+      );
+    return `<polygon points="${line(1).concat(line(2).reverse()).join(" ")}" fill="${colors[k]}" fill-opacity=".145"/>
+      <polyline fill="none" stroke="${colors[k]}" stroke-width="2" stroke-linejoin="round" points="${line(0).join(" ")}"/>`;
+  });
+  $("#curve").innerHTML =
+    `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="At minute 15, the mean queue is ${Math.round(data.fixed.at(-1)[0])} vehicles with a fixed timer and ${Math.round(data.ppo.at(-1)[0])} with PPO.">
+    ${[0, 20, 40, 60, 80, 100].map((n) => `<line x1="${left}" x2="${right}" y1="${y(n)}" y2="${y(n)}" stroke="#d7d7d1" stroke-dasharray="3 4"/><text x="${left - 9}" y="${y(n) + 4}" text-anchor="end">${n}</text>`).join("")}
+    <path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="#7b7c75"/>
+    ${[0, 3, 6, 9, 12, 15].map((n) => `<path d="M${x(12 * n)} ${bottom}v4" stroke="#7b7c75"/><text x="${x(12 * n)}" y="${bottom + 18}" text-anchor="middle">${n}</text>`).join("")}
+    <text x="${(left + right) / 2}" y="${h - 3}" text-anchor="middle">Time (minutes)</text>
+    <text transform="translate(12 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">Vehicles waiting</text>
+    ${paths.join("")}
+    <g transform="translate(${left + 10} 12)">
+      <path d="M0 0h25" stroke="${colors.ppo}" stroke-width="2.5"/><text x="32" y="4">PPO</text>
+      <path d="M83 0h25" stroke="${colors.fixed}" stroke-width="2.5"/><text x="115" y="4">Fixed-time</text>
+    </g>
+  </svg>`;
+}
+$("#dataLink").href = reportUrl;
+get("/figure.json")
+  .then((data) => {
+    drawFigure(data);
+    matchMedia("(max-width:569px)").addEventListener("change", () =>
+      drawFigure(data),
+    );
+  })
+  .catch(error);
+
+let selectedScenario = "morning";
 function reports(data) {
   const { ppo, dqn, benchmark } = data;
   const steps = ppo.history.at(-1).steps;
   $("#training").innerHTML = `
-    <div class="heading"><div><h1>Training</h1><p class="sub">${steps.toLocaleString("en-US")} environment steps per agent · ${data.epochs} epochs · Seed ${data.seed}</p></div>
-    <a href="${reportUrl}" download="junction-results.json"><button>${icon("download")}Results JSON</button></a></div>
-    <article class="panel"><h2>Validation delay by epoch</h2>
-    <div class="keys">${keys(["ppo", "dqn"])}</div>
-    ${plot(
-      {
-        ppo: ppo.history.map((v) => v.delay),
-        dqn: dqn.history.map((v) => v.delay),
-      },
-      Array.from({ length: 8 }, (_, i) => Math.round((i * data.epochs) / 7)),
-    )}
-    <p class="hint">Lower is better. The simulator uses the checkpoint with the lowest mean delay across 48 validation episodes.</p></article>
-    <div class="pair">${["ppo", "dqn"]
-      .map(
-        (k) => `<article class="panel">
-      <h2>${names[k]}</h2><h3>${data[k].history[data[k].selected].delay.toFixed(2)} s · Epoch ${data[k].selected}</h3>
-      <p>${k === "ppo" ? "A shared actor–critic network learns from fresh rollouts with generalized advantage estimation, clipped policy updates and an entropy bonus." : "A dueling network separates state value and action advantages. Double Q-learning uses a target network with three-step returns and prioritized replay."}</p>
-    </article>`,
-      )
-      .join("")}</div>
-    <article class="panel"><h2>Policy distillation</h2><p class="sub">A depth-four decision tree learned from ${data.tree.samples.toLocaleString("en-US")} PPO decisions over four rounds of dataset aggregation. It matched PPO on ${(100 * data.tree.fidelity).toFixed(1)}% of unconstrained decisions on separate validation runs. Select Distilled tree in the simulator to inspect its rules. A and B refer to north and south or east and west within each signal group. Flow is measured in vehicles per second.</p></article>
-    <article class="panel"><h2>Reproduce this experiment</h2>
-    <p class="sub">Run from the project root with dependencies installed. Restart the local server or rebuild the static site to use the new checkpoints.</p>
-    <pre>OPENBLAS_NUM_THREADS=1 python -m junction.train --epochs ${data.epochs} --seed ${data.seed}</pre>
-    <p class="hint">Training randomizes arrival rates, direction and demand patterns across 48 parallel environments. The curriculum increases demand over the first half of training. Both agents minimize queue time with an additional penalty for long queues.</p></article>`;
-
+    <div class="heading"><div><h1>Models and training</h1><p>${steps.toLocaleString("en-US")} decisions per agent · ${data.epochs} epochs · Training seed ${data.seed}</p></div>
+    <a class="link" href="${reportUrl}" download="junction-results.json">${icon("download")}Results JSON</a></div>
+    <article class="paper method">
+      <h2>The control problem</h2>
+      <p>Every five seconds the controller decides whether to keep the current green or switch to the other road. Switching costs five seconds of service. A legal green lasts between 10 and 55 seconds. The simulator enforces both limits, even when a model requests an invalid action.</p>
+      <p>The model sees 12 features. Four describe queue lengths, four estimate arrival rates, and the rest record time on green, the largest queues on each axis and the difference in queue totals. The active approaches always come first, so the same policy works for either direction.</p>
+      <h2>Reward</h2>
+      <p>For each second, let <i>q</i><sub>j</sub> be the queue remaining on approach <i>j</i> after service. We add a penalty for concentrated backlogs to the number of vehicles waiting.</p>
+      <div class="formula">Cost per second = ∑<sub>j</sub> (q<sub>j</sub> + 0.04 q<sub>j</sub>²)</div>
+      <p>Ten vehicles on one approach cost 14 units. Five on each of two approaches cost 12. The reward is the negative sum of five seconds of cost divided by 100. We evaluate the policies using actual delay per arrival.</p>
+      <h2>Learning algorithms</h2>
+      <p>Both networks have two hidden layers of 64 units. During training, 48 parallel intersections expose each agent to different traffic patterns. The upper demand limit rises to 5,200 vehicles per hour over the first half of training.</p>
+      <h3>Proximal Policy Optimization (PPO)</h3>
+      <p>An actor estimates the probability of holding or switching. A critic estimates the expected return. Generalized advantage estimation compares outcomes with that expectation. Clipping the policy update limits how much one batch of experience can change the action probabilities.</p>
+      <h3>Dueling Double DQN</h3>
+      <p>The network learns the value of a traffic state and the relative advantage of each action. One network chooses the next action and a second, periodically updated network estimates its value. Three-step returns combine short-term rewards with that estimate. Prioritized replay samples surprising transitions more often.</p>
+      <h3>Distilled decision tree</h3>
+      <p>Over four rounds, PPO labeled ${data.tree.samples.toLocaleString("en-US")} decisions, including situations the tree reached on its own. The depth-four tree agreed with PPO on ${(100 * data.tree.fidelity).toFixed(1)}% of validation decisions where both choices were legal. Inspect the tree in the <a href="#simulator">simulator</a>. A and B refer to the two approaches sharing a signal.</p>
+      <h2>Checkpoint selection</h2>
+      <p>After each epoch we measured delay over 48 validation episodes. We kept the lowest-delay checkpoint for each agent, then evaluated those checkpoints on separate traffic samples.</p>
+      <figure><div class="keys">${keys(["ppo", "dqn"])}</div>
+      ${plot(
+        {
+          ppo: ppo.history.map((v) => v.delay),
+          dqn: dqn.history.map((v) => v.delay),
+        },
+        Array.from({ length: 8 }, (_, i) => Math.round((i * data.epochs) / 7)),
+      )}
+      <figcaption><b>Validation delay by epoch.</b> PPO reached ${ppo.history[ppo.selected].delay.toFixed(2)} s at epoch ${ppo.selected}. Dueling Double DQN reached ${dqn.history[dqn.selected].delay.toFixed(2)} s at epoch ${dqn.selected}.</figcaption></figure>
+      <h2>Reproduce the experiment</h2>
+      <p>After installing the <a href="https://github.com/AdithyaHrudai/junction-rl#run-locally">project dependencies</a>, run this command from the repository root.</p>
+      <pre>OPENBLAS_NUM_THREADS=1 python -m junction.train --epochs ${data.epochs} --seed ${data.seed} --output experiments/seed${data.seed}</pre>
+      <a class="link" href="#benchmarks">Compare held-out results ${icon("arrow")}</a>
+    </article>`;
   const count = benchmark.morning.ppo.runs.delay.length;
   $("#benchmarks").innerHTML = `
-    <div class="heading"><div><h1>Benchmarks</h1><p class="sub">${count} paired test runs per scenario · 4,200 veh/h · 15 minutes each</p></div>
-      <button id="results">${icon("download")}Export CSV</button></div>
+    <div class="heading"><div><h1>Evaluation results</h1><p class="sub">${count} paired test runs per scenario · 4,200 veh/h · 15 minutes each</p></div>
+      <button class="link" id="results">${icon("download")}Export CSV</button></div>
     <article class="panel">
       <div class="segments">${Object.entries(scenarios)
         .map(([k, v]) => `<button data-scenario="${k}">${v}</button>`)
         .join("")}</div>
-      <h2>Average delay per arrival</h2><div id="bars" class="bargrid"></div>
+      <h2>Average delay per arrival</h2><p id="finding"></p><div id="bars" class="bargrid"></div>
       <div class="table"><table><thead><tr><th>Policy</th><th>Delay</th><th>Mean queue</th><th>Vehicles passed</th><th>Switches</th><th>95% CI for time saved</th></tr></thead>
       <tbody></tbody></table></div>
       <p class="hint">All controllers face identical arrivals for each seed. Values are means. Intervals show seconds saved per arrival against fixed-time control using 5,000 paired bootstrap samples. Negative values indicate more delay.</p></article>
     <div class="pair"><article class="panel"><h2>Traffic patterns</h2>
       <p>Morning rush sends 73% of arrivals north–south. Evening rush sends 73% east–west. Balanced flow divides traffic equally. Shifting demand moves the dominant direction back and forth twice per episode.</p></article>
       <article class="panel"><h2>Scope of results</h2>
-      <p>These tests use synthetic arrivals and one training seed. Results describe this simulated junction. Real intersections also need pedestrian phases, turn movements, network effects and field validation.</p></article></div>`;
+      <p>The table uses synthetic arrivals and training seed 42. The <a href="https://github.com/AdithyaHrudai/junction-rl/blob/main/docs/research.md">three-seed study</a> also evaluates seeds 7 and 99. Results describe this simulated junction. Real intersections also need pedestrian phases, turn movements, network effects and field validation.</p></article></div>`;
   function show(scenario) {
+    selectedScenario = scenario;
     const rows = Object.entries(benchmark[scenario]).sort(
       (a, b) => a[1].delay - b[1].delay,
     );
     $$("#benchmarks .segments button").forEach((el) =>
       el.setAttribute("aria-pressed", el.dataset.scenario === scenario),
     );
+    const stats = benchmark[scenario];
+    const diff = stats.actuated.delay - stats.ppo.delay;
+    $("#finding").textContent =
+      `For ${scenarios[scenario].toLowerCase()}, PPO averages ${stats.ppo.delay.toFixed(2)} seconds per arrival. This is ${Math.abs(diff).toFixed(2)} seconds ${diff >= 0 ? "less" : "more"} than sensor-based control and ${(stats.fixed.delay - stats.ppo.delay).toFixed(2)} seconds less than the fixed timer.`;
     $("#bars").innerHTML = rows
       .map(
         ([k, v]) =>
@@ -466,7 +482,7 @@ function reports(data) {
   $$("#benchmarks .segments button").forEach(
     (el) => (el.onclick = () => show(el.dataset.scenario)),
   );
-  show("morning");
+  show(selectedScenario);
   $("#results").onclick = () => {
     const rows = [
       [
@@ -500,17 +516,28 @@ function reports(data) {
   };
 }
 function route() {
-  const page = ["#training", "#benchmarks"].includes(location.hash)
+  const page = ["#training", "#benchmarks", "#simulator"].includes(
+    location.hash,
+  )
     ? location.hash
-    : "#simulator";
+    : "#overview";
   if (playing) play(false);
   $$("main section").forEach((el) => (el.hidden = "#" + el.id !== page));
-  $$("nav a").forEach((el) => el.classList.toggle("active", el.hash === page));
+  $$("nav a").forEach((el) => {
+    if (el.hash === page) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  });
+  if (page === "#simulator" && !episode) load();
   window.scrollTo(0, 0);
 }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#stage").classList.contains("expanded")) {
+    $("#stage").classList.remove("expanded");
+    updateExpand();
+  }
+});
 window.onhashchange = route;
 route();
-load();
 get(reportUrl)
   .then((data) => {
     reports(data);

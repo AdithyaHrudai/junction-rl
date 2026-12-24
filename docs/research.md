@@ -59,7 +59,7 @@ For the morning comparison against actuated control, pair the delays by arrival 
 * **Reward.** Each second after service, add the total queue and 0.04 times the sum of squared approach queues. The five-second reward is the negative accumulated cost divided by 100. Squaring penalizes concentrated backlogs.
 * **Traffic.** Seeded Poisson arrivals feed four FIFO point queues. Each green approach serves at most one vehicle per second. Morning and evening rush direct 73% of demand to opposite axes. Shifting demand varies the north–south share sinusoidally from 18% to 82%. Opposing flows split each axis between 40/60 and 60/40.
 * **Metrics.** Average delay counts queued vehicle-seconds per arrival, including accrued delay for unfinished trips. Queue length is the number currently waiting. Throughput counts departures. Stop rate measures the percentage of arrivals that remain queued for at least one second. Queues can extend off-screen.
-* **Limits.** The canvas interpolates traffic for illustration. Two drawn lanes share a single queue per approach. The model omits turning, pedestrians, spillback, driver behavior, neighboring signals and sensor error. Rates above the training range are stress tests. The model has no field calibration or authorization for real signal control.
+* **Limits.** The diagram shows up to three waiting vehicles per approach. The numerical counters include the entire queue. The model omits turning, pedestrians, spillback, driver behavior, neighboring signals and sensor error. Rates above the training range are stress tests. The model has no field calibration or authorization for real signal control.
 
 ## Learning objective
 

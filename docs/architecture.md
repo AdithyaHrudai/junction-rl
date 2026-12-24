@@ -61,6 +61,7 @@ For example, at 30 seconds of green with both active queues empty and a car wait
 
 The [local service](../junction/api.py) loads weights at startup with pickle disabled. It validates inputs and caches up to 16 complete episode responses per process. Restart it after replacing the model files.
 
+- `GET /figure.json` returns the [overview curves](../junction/figure.py) at five-second intervals. Each observation contains the mean, 10th percentile and 90th percentile of the total queue across the 32 morning test streams. The static build computes the same file offline.
 - `GET /api/report` returns the frozen training and benchmark report.
 - `GET /api/episode?policy=ppo&scenario=morning&volume=4200&seed=41` returns 900 one-second frames and 180 decisions. Allowed volumes are 1,200 to 6,000 vehicles/hour and seeds are 0 to 99,999.
 - Each frame contains the outgoing or active phase, light, timer, four arrivals, four departures, four queues, cumulative wait and cumulative departures. Phase 0 means north–south.

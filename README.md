@@ -8,11 +8,11 @@ When should a traffic light give up a busy green phase to serve a growing cross 
 
 **The baseline matters.** Over three training seeds and four simulated demand patterns, PPO reduced mean delay from 28.14 to 11.49 seconds per arrival against a fixed timer. A simple sensor-based controller already reached 11.86 seconds. PPO's additional gain over that stronger baseline was **3.2%**.
 
-[![Junction RL dashboard showing the signal, vehicle queues, playback controls and a comparison with a fixed timer](docs/dashboard.png)](https://junction-rl.pages.dev/)
+[![Junction RL research overview with the intersection model and measured queue lengths](docs/dashboard.png)](https://junction-rl.pages.dev/)
 
 ## Explore a decision
 
-Open the [simulator](https://junction-rl.pages.dev/), pause the morning rush, and switch from PPO to the tree. The demand seed and playback time stay fixed. Compare the actor's probabilities with the tree's decision path, then try actuated control. The **Benchmarks** view exports the individual runs as CSV.
+Open the [simulator](https://junction-rl.pages.dev/#simulator), pause the morning rush, and switch from PPO to the tree. The demand seed and playback time stay fixed. Compare the actor's probabilities with the tree's decision path, then try actuated control. The **Results** view exports the individual runs as CSV.
 
 ## How the system fits together
 
@@ -35,7 +35,7 @@ flowchart LR
 | Interpretable ML | Dataset aggregation and depth-four CART distillation of the greedy PPO policy | [Student training](junction/distill.py) · [Learned rules](artifacts/tree.json) |
 | Experimental design | Matched arrival streams, held-out evaluation, paired bootstrap intervals and training-seed variability | [Method](docs/research.md) · [Results](benchmarks/results/study.json) |
 | Parallel computing | Fused trajectory evaluation, OpenMP workers, CUDA kernel and backend-specific memory layouts | [Kernel](junction/parallel.py) · [Measurements](docs/performance.md) |
-| Deployment | FastAPI for local inference, JavaScript and Canvas for static browser execution on Cloudflare Pages | [Data contracts](docs/architecture.md) · [Build and deploy](docs/operations.md) |
+| Deployment | FastAPI for local inference, JavaScript and SVG for static browser execution on Cloudflare Pages | [Data contracts](docs/architecture.md) · [Build and deploy](docs/operations.md) |
 
 ## Results
 
@@ -92,10 +92,10 @@ The [CI workflow](.github/workflows/test.yml) checks simulator dynamics, API beh
 junction/       Python simulator, training, distillation, evaluation and API
 artifacts/      Seed 42 weights, tree and per-episode benchmark report
 benchmarks/     Timing harness, offline CUDA build, study scripts and raw results
-web/            Canvas rendering, playback, metrics and exports
+web/            SVG rendering, playback, metrics and exports
 cloudflare/     Browser inference, seeded demand and static transport
 tests/          Dynamics, learning, API, browser and parallel parity checks
 docs/           Architecture, research methods, performance, operations and slides
 ```
 
-The bundled Inter font is distributed under the [SIL Open Font License](web/Inter-LICENSE.txt).
+The site bundles [Source Serif 4](web/source-serif-4-LICENSE.txt) and [IBM Plex Sans](web/ibm-plex-sans-LICENSE.txt) under the SIL Open Font License.

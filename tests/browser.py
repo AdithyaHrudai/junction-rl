@@ -14,6 +14,13 @@ def run(browser):
         os.getenv("JUNCTION_URL", "http://127.0.0.1:3000"), wait_until="networkidle"
     )
     find = page.locator
+    expect(find("#overview")).to_be_visible()
+    expect(find("#curve svg polyline")).to_have_count(2)
+    expect(find("#junctionFigure svg")).to_be_visible()
+    with page.expect_download() as download:
+        find("#dataLink").click()
+    assert '"benchmark"' in download.value.path().read_text()
+    find('.resources a[href="#simulator"]').click()
     expect(find("#time")).to_have_text("02:00")
     expect(find(".metric")).to_have_count(4)
     find("#speed button").last.click()
@@ -55,12 +62,13 @@ def run(browser):
         with page.expect_download() as capture:
             find(selector).click()
         assert len(capture.value.path().read_text().splitlines()) == count
+    find('nav a[href="#simulator"]').click()
     find("#guide").click()
     expect(find("#help")).to_be_visible()
     page.keyboard.press("Escape")
     for width in [320, 390, 768, 900, 1440]:
         page.set_viewport_size({"width": width, "height": 840})
-        for tab in ["simulator", "training", "benchmarks"]:
+        for tab in ["overview", "simulator", "training", "benchmarks"]:
             find(f'nav a[href="#{tab}"]').click()
             expect(find("#" + tab)).to_be_visible()
             assert page.evaluate("document.body.scrollWidth <= innerWidth"), (

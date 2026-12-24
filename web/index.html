@@ -3,48 +3,128 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Junction — Traffic signal control</title>
+    <title>Learning to Control Traffic Signals · Junction RL</title>
+    <meta
+      name="description"
+      content="Compare PPO, Dueling Double DQN and a distilled decision tree with conventional traffic signals. Explore the experiment, model decisions and paired evaluation results."
+    />
     <link rel="icon" href="/logo.svg" />
+    <link
+      rel="preload"
+      href="/source-serif-4.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap top">
-        <a href="#simulator" class="brand"
-          ><img src="logo.svg" width="33" alt="" /> Junction<span>RL</span></a
+        <a href="#overview" class="brand"
+          ><img src="logo.svg" width="30" height="30" alt="" />Junction RL</a
         >
-        <nav>
-          <a href="#simulator"><i data-icon="map"></i>Simulator</a>
-          <a href="#training"><i data-icon="activity"></i>Training</a>
-          <a href="#benchmarks"><i data-icon="bars"></i>Benchmarks</a>
+        <nav aria-label="Research sections">
+          <a href="#overview">Overview</a>
+          <a href="#training">Models</a>
+          <a href="#benchmarks">Results</a>
+          <a href="#simulator">Simulator</a>
         </nav>
-        <button class="guide ghost" id="guide">
-          <i data-icon="help"></i>How it works
-        </button>
+        <a
+          class="repository"
+          href="https://github.com/AdithyaHrudai/junction-rl"
+          ><i data-icon="github"></i>GitHub<i data-icon="external"></i
+        ></a>
       </div>
     </header>
     <main class="wrap">
       <div id="error" role="alert" hidden></div>
-      <section id="simulator">
+      <section id="overview">
+        <div class="hero">
+          <h1>Learning to Control Traffic Signals</h1>
+          <p>
+            Comparing reinforcement learning and rule-based controllers at a
+            simulated four&#8209;way intersection.
+          </p>
+          <div class="resources">
+            <a href="#simulator"><i data-icon="play"></i>Run simulator</a>
+            <a
+              href="https://github.com/AdithyaHrudai/junction-rl/raw/refs/heads/main/docs/Junction-RL.pptx"
+              ><i data-icon="slides"></i>Slides</a
+            >
+            <a id="dataLink" download="junction-results.json"
+              ><i data-icon="download"></i>Experiment data</a
+            >
+          </div>
+        </div>
+        <figure class="teaser">
+          <div class="plate">
+            <div class="intersection">
+              <div id="junctionFigure"></div>
+              <div class="panel-label"><span>(a)</span> Intersection model</div>
+            </div>
+            <div class="experiment">
+              <div id="curve"></div>
+              <div class="panel-label">
+                <span>(b)</span> Queue length during morning rush
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            <b>Figure 1.</b> PPO and a fixed timer face the same arrivals in 32
+            morning rush simulations. Lines show the mean number of waiting
+            vehicles. Shading marks the 10th to 90th percentiles across runs.
+          </figcaption>
+        </figure>
+        <article class="paper">
+          <h2>Abstract</h2>
+          <p>
+            Switching a traffic signal gives waiting vehicles a turn, but it
+            also stops all traffic for five seconds. We study when a controller
+            should pay that cost. We train two reinforcement learning agents,
+            <a href="#training">PPO and Dueling Double DQN</a>, and distill the
+            PPO policy into a decision tree that can be inspected one rule at a
+            time.
+          </p>
+          <p>
+            Across four traffic patterns and three training seeds, PPO reduced
+            mean delay from 28.14 to 11.49 seconds per arrival compared with a
+            fixed timer. A sensor-based controller already achieved 11.86
+            seconds. Against that stronger baseline, PPO saved
+            <strong>0.38 seconds per arrival</strong>, or 3.2%. The distilled
+            tree added about 0.10 seconds per arrival compared with PPO.
+          </p>
+          <p>
+            These results describe a simplified intersection with synthetic
+            arrivals. The model excludes turning traffic, pedestrians and queues
+            that extend into neighboring intersections.
+          </p>
+          <div class="related">
+            <a href="#training">Model design <i data-icon="arrow"></i></a
+            ><a href="#benchmarks"
+              >Evaluation results <i data-icon="arrow"></i
+            ></a>
+          </div>
+        </article>
+      </section>
+
+      <section id="training" hidden></section>
+      <section id="benchmarks" hidden></section>
+      <section id="simulator" hidden>
         <div class="heading">
-          <div class="title">
-            <h1>Traffic simulator</h1>
-            <span class="badge" id="status">Loading</span>
+          <div>
+            <h1>Signal simulator</h1>
+            <p>
+              Change the policy to replay the same arrivals at the current time.
+            </p>
           </div>
-          <div class="actions">
-            <button id="reset" disabled><i data-icon="reset"></i>Reset</button>
-            <button id="run" class="primary" disabled>
-              <i data-icon="play"></i>Run simulation
-            </button>
-          </div>
+          <button class="link" id="guide">
+            <i data-icon="help"></i>How it works
+          </button>
         </div>
         <div class="layout">
           <div class="stage" id="stage">
-            <canvas
-              id="city"
-              aria-label="Illustration of vehicles and signal phases at a four-way junction"
-            ></canvas>
             <div class="overlay light">
               <span class="lamp"></span><span id="phase">Loading episode</span>
             </div>
@@ -56,10 +136,12 @@
             >
               <i data-icon="expand"></i>
             </button>
+            <div id="city"></div>
             <div class="timeline">
               <button id="fullscreenPlay" aria-label="Play or pause">
-                <i data-icon="play"></i></button
-              ><span id="time">00:00</span>
+                <i data-icon="play"></i>
+              </button>
+              <span id="time">00:00</span>
               <input
                 id="seek"
                 type="range"
@@ -72,69 +154,71 @@
               <span>15:00</span>
             </div>
           </div>
-          <aside class="panel controls">
-            <h2><i data-icon="sliders"></i>Simulation controls</h2>
-            <div class="fields">
-              <label
-                >Control policy
-                <span class="select"
-                  ><i data-icon="brain"></i>
-                  <select id="policy">
-                    <option value="ppo">PPO Agent</option>
-                    <option value="dqn">Dueling Double DQN</option>
-                    <option value="tree">Distilled tree</option>
-                    <option value="fixed">Fixed-time</option>
-                    <option value="actuated">Actuated</option>
-                  </select>
-                  <i data-icon="down"></i>
-                </span>
-              </label>
-              <label
-                >Traffic scenario
-                <span class="select"
-                  ><i data-icon="car"></i
-                  ><select id="scenario"></select
-                  ><i data-icon="down"></i
-                ></span>
-              </label>
-              <label
-                ><span class="volume"
-                  >Traffic volume <output id="rate"></output
-                ></span>
-                <input
-                  type="range"
-                  id="volume"
-                  min="1200"
-                  max="6000"
-                  step="100"
-                  value="4200"
-                />
-              </label>
-              <fieldset>
-                <legend>Simulation speed</legend>
-                <div class="segments" id="speed">
-                  <button aria-pressed="true">1×</button
-                  ><button aria-pressed="false">2×</button
-                  ><button aria-pressed="false">5×</button
-                  ><button aria-pressed="false">10×</button>
-                </div>
-              </fieldset>
+          <aside class="controls" aria-label="Simulation controls">
+            <label
+              >Control policy<select id="policy">
+                <option value="ppo">PPO</option>
+                <option value="dqn">Dueling Double DQN</option>
+                <option value="tree">Distilled tree</option>
+                <option value="fixed">Fixed-time</option>
+                <option value="actuated">Actuated</option>
+              </select></label
+            >
+            <label>Traffic scenario<select id="scenario"></select></label>
+            <label
+              ><span class="volume"
+                >Traffic volume <output id="rate" for="volume"></output
+              ></span>
+              <input
+                type="range"
+                id="volume"
+                min="1200"
+                max="6000"
+                step="100"
+                value="4200"
+            /></label>
+            <fieldset>
+              <legend>Playback speed</legend>
+              <div class="segments" id="speed">
+                <button aria-pressed="true">1×</button
+                ><button aria-pressed="false">2×</button>
+                <button aria-pressed="false">5×</button
+                ><button aria-pressed="false">10×</button>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <button id="run" class="primary" disabled>
+                <i data-icon="play"></i>Run simulation
+              </button>
+              <button id="reset" disabled>
+                <i data-icon="reset"></i>Reset
+              </button>
+            </div>
+            <div class="row">
+              <span id="status">Loading</span
+              ><button id="seed" class="link">
+                <i data-icon="shuffle"></i><span></span>
+              </button>
             </div>
           </aside>
         </div>
         <div id="metrics" class="metrics"></div>
         <div class="layout detail">
-          <article class="panel">
+          <article>
             <div class="row">
               <h2>Average delay</h2>
-              <button class="small" id="export">
+              <button class="link" id="export">
                 <i data-icon="download"></i>Export CSV
               </button>
             </div>
             <div id="series" class="keys"></div>
             <div id="comparison"></div>
+            <p class="hint">
+              Delay is the accumulated time in queues divided by all arrivals,
+              including vehicles still waiting.
+            </p>
           </article>
-          <article class="panel">
+          <article>
             <div class="row">
               <h2>Policy decision</h2>
               <span id="decisionTime"></span>
@@ -142,50 +226,49 @@
             <div id="decision"></div>
           </article>
         </div>
-        <footer>
-          <span>Synthetic traffic · 15-minute episode</span
-          ><button id="seed" class="ghost">
-            <i data-icon="shuffle"></i><span></span>
-          </button>
-        </footer>
       </section>
-      <section id="training" hidden></section>
-      <section id="benchmarks" hidden></section>
     </main>
+    <footer class="wrap">
+      <span>Junction RL</span>
+      <a
+        href="https://github.com/AdithyaHrudai/junction-rl/blob/main/docs/research.md"
+        >Research protocol <i data-icon="external"></i
+      ></a>
+      <a
+        href="https://github.com/AdithyaHrudai/junction-rl/blob/main/docs/architecture.md"
+        >Architecture <i data-icon="external"></i
+      ></a>
+    </footer>
     <dialog id="help">
       <div class="row">
-        <h2>How Junction works</h2>
-        <button class="ghost" id="close" aria-label="Close">
+        <h2>Reading the simulator</h2>
+        <button class="link" id="close" aria-label="Close">
           <i data-icon="close"></i>
         </button>
       </div>
       <p>
-        Run 15 minutes of simulated traffic through a single four-way junction.
-        The opening view starts two minutes in. Drag the timeline to inspect any
-        second or reset to start at zero.
+        The replay opens two minutes into a 15-minute episode. Use the timeline
+        to inspect a second or reset to start at zero. The numbers beside the
+        approaches give the full queue lengths. The diagram only draws the first
+        few vehicles.
       </p>
       <h3>Compare policies</h3>
       <p>
-        PPO learns action probabilities. Dueling Double DQN estimates future
-        rewards for holding or switching. The distilled tree imitates PPO with
-        up to four comparisons. The fixed timer gives each direction 30 seconds.
-        Actuated control uses queue sensors to end a green early.
-      </p>
-      <p>
-        Changing the policy replays the same arrivals at your current time. Use
-        the seed button below the charts for a fresh traffic sample.
+        Hold the traffic sample constant and switch policies. Look below the
+        replay for the scores or decision rules behind the most recent action.
+        Choose a new sample to change the arrival sequence.
       </p>
       <h3>Read the signals</h3>
       <p>
-        Every five seconds the controller can hold or switch. Green lasts 10–55
-        seconds. Each switch includes three seconds of amber and two of all-red.
+        Every five seconds, the controller can hold or switch. Green lasts 10–55
+        seconds. During a switch, three seconds of amber and two seconds of
+        all-red stop traffic in every direction.
       </p>
-      <h3>Understand the results</h3>
+      <h3>Interpret the metrics</h3>
       <p>
-        Delay is total queued vehicle-seconds divided by arrivals, including
-        vehicles still waiting. The drawing illustrates a simplified queue
-        model. Only straight-through trips are modeled. This is a research demo
-        for synthetic traffic.
+        Queue length counts waiting vehicles now. Throughput counts all
+        departures since the start. Stop rate measures the fraction of arrivals
+        that waited at least one second. Export CSV includes the entire episode.
       </p>
     </dialog>
   </body>

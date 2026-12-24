@@ -4,7 +4,7 @@
 
 ## Run locally
 
-Use Python 3.12. The repository includes trained weights, the distilled policy, benchmark traces and the Inter font. Inference runs on CPU without external services or a frontend build.
+Use Python 3.12. The repository includes trained weights, the distilled policy, benchmark traces and locally hosted fonts. Inference runs on CPU without external services or a frontend build.
 
 ```bash
 python -m venv .venv
@@ -13,12 +13,12 @@ python -m pip install -r requirements.txt
 python -m uvicorn junction.api:app --host 127.0.0.1 --port 3000
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open [the simulator](http://127.0.0.1:3000/) or [the API documentation](http://127.0.0.1:3000/docs).
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open [the research overview](http://127.0.0.1:3000/), [the simulator](http://127.0.0.1:3000/#simulator) or [the API documentation](http://127.0.0.1:3000/docs).
 
 1. The simulator opens paused at 02:00 of a 15-minute morning rush. Reset to see the empty junction. Choose 10× to play a full episode in about 90 seconds.
 2. Pause and switch policies. The server reuses the same demand seed and recomputes the full trajectory, keeping the time cursor in place. Scroll to the decision panel to inspect probabilities, Q-values, tree branches or timing rules.
-3. Change demand or select **New sample**. The small charts show up to the last 90 seconds. **Export CSV** downloads the full episode including seconds beyond the playback cursor.
-4. **Training** shows validation curves from the saved experiment. **Benchmarks** compares controllers on held-out demand. Its CSV contains every policy, scenario and seed.
+3. Change demand or select **New sample**. **Export CSV** downloads the full episode including seconds beyond the playback cursor.
+4. **Models** shows validation curves from the saved experiment. **Results** compares controllers on held-out demand. Its CSV contains every policy, scenario and seed.
 
 ## Cloudflare Pages
 

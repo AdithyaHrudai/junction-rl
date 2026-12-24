@@ -11,10 +11,17 @@ from fastapi.staticfiles import StaticFiles
 from .distill import explain
 from .environment import DURATION, SCENARIOS, STEP, Junction, demand
 from .experiment import ROOT, load
+from .figure import queue_curves
 from .networks import decide, scores
 
 app = FastAPI(title="Junction RL")
 nets = load()
+
+
+@app.get("/figure.json")
+@lru_cache(maxsize=1)
+def figure():
+    return queue_curves(nets)
 
 
 @app.get("/api/report")

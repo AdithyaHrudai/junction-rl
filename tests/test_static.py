@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from junction.api import episode
+from junction.api import episode, figure
 from junction.build_static import build
 from junction.experiment import POLICIES
 
@@ -23,6 +23,17 @@ class StaticSite(unittest.TestCase):
             site = Path(folder)
             build(site)
             self.assertTrue((site / "index.html").is_file())
+            curves = json.loads((site / "figure.json").read_text())
+            self.assertEqual(curves, figure())
+            for policy in ("ppo", "fixed"):
+                self.assertEqual(len(curves[policy]), 181)
+                self.assertEqual(curves[policy][0], [0, 0, 0])
+                final = [
+                    sum(episode(policy, "morning", 4200, seed)["frames"][-1][11:15])
+                    for seed in range(10000, 10032)
+                ]
+                expected = [np.mean(final), *np.percentile(final, [10, 90])]
+                np.testing.assert_allclose(curves[policy][-1], np.round(expected, 3))
             self.assertNotIn("/api/", (site / "transport.js").read_text())
             self.assertNotIn("/api/", (site / "app.js").read_text())
             (site / "package.json").write_text('{"type":"module"}')

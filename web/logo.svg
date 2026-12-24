@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="#355efa">
-<path id="a" d="M1 11h9a1 1 0 0 0 1-1V1h6v9a7 7 0 0 1-7 7H1z"/>
-<use href="#a" transform="rotate(90 18 18)"/><use href="#a" transform="rotate(180 18 18)"/><use href="#a" transform="rotate(270 18 18)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" stroke="#922e2e" stroke-width="3.5">
+<path d="M1 12H5Q12 12 12 5V1M24 1V5Q24 12 31 12H35M35 24H31Q24 24 24 31V35M12 35V31Q12 24 5 24H1"/>
+<path d="M1 18H35M18 1V35" stroke-width="1.5" stroke-dasharray="4 3"/>
 </svg>
